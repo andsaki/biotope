@@ -25,12 +25,65 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
   const { rotation, kanji } = windDirectionMap[windDirection];
   const isMobile = useIsMobile();
 
+  if (isMobile) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          top: 'max(12px, env(safe-area-inset-top))',
+          left: 'max(12px, env(safe-area-inset-left))',
+          zIndex: tokens.zIndex.ui,
+          pointerEvents: 'none',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          minHeight: '40px',
+          padding: '6px 12px',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+          borderRadius: '999px',
+          background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06))',
+          backdropFilter: 'blur(16px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(16px) saturate(160%)',
+          boxShadow: '0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+          fontFamily: tokens.typography.fontFamily.serif,
+          color: 'rgba(255, 255, 255, 0.94)',
+        }}
+      >
+        <div
+          style={{
+            width: '18px',
+            height: '18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transform: `rotate(${rotation}deg)`,
+            transition: tokens.transitions.slow,
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              d="M 20 4 L 27 24 L 20 19 L 13 24 Z"
+              fill="#FF7A7A"
+              stroke="#ffffff"
+              strokeWidth="1.5"
+            />
+          </svg>
+        </div>
+        <span style={{ fontSize: '13.5px', fontWeight: 500, letterSpacing: '0.08em' }}>
+          {kanji}の風
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
-        position: isMobile ? 'fixed' : 'absolute',
-        top: isMobile ? tokens.positioning.mobile.top : tokens.positioning.pc.top,
-        left: isMobile ? tokens.positioning.mobile.left : tokens.positioning.pc.left,
+        position: 'absolute',
+        top: tokens.positioning.pc.top,
+        left: tokens.positioning.pc.left,
+        zIndex: tokens.zIndex.ui,
+        pointerEvents: 'none',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -46,12 +99,8 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
           inset 0 1px 0 rgba(255, 255, 255, 0.3),
           inset 0 -1px 0 rgba(0, 0, 0, 0.2)
         `,
-        opacity: isMobile ? 0.95 : 1,
-        transform: isMobile ? 'scale(0.75)' : 'none',
-        transformOrigin: 'top left',
       }}
     >
-
       {/* コンパス本体 */}
       <div
         style={{
@@ -71,9 +120,7 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
             height: '100%',
             border: '2px solid rgba(255, 255, 255, 0.3)',
             borderRadius: tokens.radius.full,
-            background: 'radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 100%)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
+            background: 'radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%)',
             boxShadow: `
               inset 0 2px 4px rgba(255, 255, 255, 0.3),
               inset 0 -2px 4px rgba(0, 0, 0, 0.2),
@@ -88,8 +135,8 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
               top: '5px',
               left: '50%',
               transform: 'translateX(-50%)',
-              fontFamily: tokens.typography.fontFamily.serif,
-              fontSize: '16px',
+              fontFamily: tokens.typography.fontFamily.display,
+              fontSize: '15px',
               fontWeight: 600,
               color: 'rgba(255, 255, 255, 0.95)',
               textShadow: '0 2px 4px rgba(0, 0, 0, 0.5), 0 0 8px rgba(255, 255, 255, 0.2)',
@@ -103,8 +150,8 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
               top: '50%',
               right: '8px',
               transform: 'translateY(-50%)',
-              fontFamily: tokens.typography.fontFamily.serif,
-              fontSize: '14px',
+              fontFamily: tokens.typography.fontFamily.display,
+              fontSize: '13px',
               fontWeight: 500,
               color: 'rgba(255, 255, 255, 0.85)',
               textShadow: '0 2px 4px rgba(0, 0, 0, 0.5)',
@@ -118,8 +165,8 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
               bottom: '5px',
               left: '50%',
               transform: 'translateX(-50%)',
-              fontFamily: tokens.typography.fontFamily.serif,
-              fontSize: '14px',
+              fontFamily: tokens.typography.fontFamily.display,
+              fontSize: '13px',
               fontWeight: 500,
               color: 'rgba(255, 255, 255, 0.85)',
               textShadow: '0 2px 4px rgba(0, 0, 0, 0.5)',
@@ -133,8 +180,8 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
               top: '50%',
               left: '8px',
               transform: 'translateY(-50%)',
-              fontFamily: tokens.typography.fontFamily.serif,
-              fontSize: '14px',
+              fontFamily: tokens.typography.fontFamily.display,
+              fontSize: '13px',
               fontWeight: 500,
               color: 'rgba(255, 255, 255, 0.85)',
               textShadow: '0 2px 4px rgba(0, 0, 0, 0.5)',
@@ -155,7 +202,7 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({ windDirecti
             transition: tokens.transitions.slow,
           }}
         >
-          <svg width="40" height="40" viewBox="0 0 40 40">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
             <defs>
               <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" style={{ stopColor: '#FF6B6B', stopOpacity: 1 }} />

@@ -1,64 +1,68 @@
-import { useState, useEffect } from "react";
-import { fetchDailyMessage } from "../../utils/dailyMessage";
+import { useEffect, useState } from "react";
+import type { ThreeEvent } from "@react-three/fiber";
 import { useBottleAnimation } from "../../hooks/useBottleAnimation";
 import { BottleModel } from "./BottleModel";
-import { MessageCard } from "./MessageCard";
 
 /** 漂流瓶のプロパティ */
 interface DriftingBottleProps {
   /** 瓶の位置 [x, y, z] */
   position: [number, number, number];
-  /** メッセージが読まれた時のコールバック */
-  onMessageRead?: () => void;
+  /** 瓶がクリックされた時のコールバック */
+  onOpenBottle?: () => void;
+  /** 未読の便りがあるか */
+  hasUnread?: boolean;
+  /** 便りを流した際に漂流アニメーションを再起動するキー */
+  castPulseKey?: number;
+  /** 波紋エフェクトを発生させるキー */
+  rippleTriggerKey?: number;
+  /** モーダルが開いているか */
+  isModalOpen?: boolean;
 }
 
 /**
- * 海に漂う瓶のコンポーネント
- * クリックすると季節と時間帯に応じたメッセージが表示される
- * @param props - コンポーネントのプロパティ
+ * 水面に漂う瓶のコンポーネント
+ * クリック/タップすると「海からの便り」モーダルを開く
  */
 export const DriftingBottle = ({
   position,
-  onMessageRead,
+  onOpenBottle,
+  hasUnread = false,
+  castPulseKey = 0,
+  rippleTriggerKey = 0,
+  isModalOpen = false,
 }: DriftingBottleProps) => {
-  const [showMessage, setShowMessage] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [currentMessage, setCurrentMessage] = useState("");
-  const [currentSender, setCurrentSender] = useState("");
-  const [dailyMessageFetched, setDailyMessageFetched] = useState(false);
 
-  const bottleRef = useBottleAnimation(position);
+  const bottleRef = useBottleAnimation(position, {}, castPulseKey);
 
-  // 1日1回、Gemini経由でメッセージを取得
   useEffect(() => {
-    const loadDailyMessage = async () => {
-      const message = await fetchDailyMessage();
-      if (message) {
-        setCurrentMessage(message);
-        setCurrentSender("海からの便り");
-      } else {
-        // APIが失敗した場合のフォールバック
-        console.error('Failed to load daily message');
-        setCurrentMessage("今日の海は静かで、便りはまだ届いていません。\n\nまた明日、お越しください。");
-        setCurrentSender("海からの便り");
-      }
-    };
-
-    if (!dailyMessageFetched) {
-      loadDailyMessage();
-      setDailyMessageFetched(true);
+    if (isModalOpen) {
+      setHovered(false);
     }
-  }, [dailyMessageFetched]);
+  }, [isModalOpen]);
 
-  const handleClick = () => {
-    // 1日中同じGemini生成メッセージを表示
-    setShowMessage(true);
-    onMessageRead?.();
+  useEffect(() => {
+    document.body.style.cursor = hovered ? "pointer" : "auto";
+    return () => {
+      document.body.style.cursor = "auto";
+    };
+  }, [hovered]);
+
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    // カメラドラッグ終点の誤タップを防止
+    if (e.delta > 5) return;
+    e.stopPropagation();
+    onOpenBottle?.();
   };
 
-  const handleCloseMessage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setShowMessage(false);
+  const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
+    if (e.pointerType !== "mouse") return;
+    setHovered(true);
+  };
+
+  const handlePointerOut = (e: ThreeEvent<PointerEvent>) => {
+    if (e.pointerType !== "mouse") return;
+    setHovered(false);
   };
 
   return (
@@ -66,17 +70,14 @@ export const DriftingBottle = ({
       ref={bottleRef}
       position={position}
       onClick={handleClick}
-      onPointerOver={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
+      onPointerOver={handlePointerOver}
+      onPointerOut={handlePointerOut}
     >
-      <BottleModel hovered={hovered} />
-      {showMessage && (
-        <MessageCard
-          message={currentMessage}
-          sender={currentSender}
-          onClose={handleCloseMessage}
-        />
-      )}
+      <BottleModel
+        hovered={hovered}
+        hasUnread={hasUnread}
+        rippleTriggerKey={rippleTriggerKey + castPulseKey}
+      />
     </group>
   );
 };

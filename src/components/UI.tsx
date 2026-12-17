@@ -17,10 +17,6 @@ const UI: React.FC = () => {
     newSeason: "spring" | "summer" | "autumn" | "winter"
   ) => {
     setSeason(newSeason);
-    // モバイルでは選択後にパネルを閉じる
-    if (isMobile) {
-      setIsSeasonPanelOpen(false);
-    }
   };
 
   const seasonIcons = {
@@ -30,23 +26,23 @@ const UI: React.FC = () => {
     winter: "冬",
   };
 
-  const getButtonStyle = (isActive: boolean) => ({
+  const getButtonStyle = (isActive: boolean): React.CSSProperties => ({
     fontFamily: tokens.typography.fontFamily.serif,
-    fontSize: '16px',
+    fontSize: isMobile ? '15px' : '16px',
     fontWeight: isActive ? 500 : 400,
+    minWidth: '48px',
+    minHeight: '44px',
     padding: `${tokens.spacing.sm} ${tokens.spacing.md}`,
     border: isActive
-      ? '1px solid rgba(255, 255, 255, 0.4)'
-      : '1px solid rgba(255, 255, 255, 0.15)',
+      ? '1px solid rgba(255, 255, 255, 0.45)'
+      : '1px solid rgba(255, 255, 255, 0.16)',
     borderRadius: '12px',
     background: isActive
-      ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15))'
-      : 'rgba(255, 255, 255, 0.05)',
-    backdropFilter: 'blur(10px)',
-    WebkitBackdropFilter: 'blur(10px)',
-    color: isActive ? 'rgba(255, 255, 255, 1)' : 'rgba(255, 255, 255, 0.7)',
+      ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.16))'
+      : 'rgba(255, 255, 255, 0.06)',
+    color: isActive ? 'rgba(255, 255, 255, 1)' : 'rgba(255, 255, 255, 0.78)',
     cursor: 'pointer',
-    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+    transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
     boxShadow: isActive
       ? '0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
       : '0 2px 6px rgba(0, 0, 0, 0.2)',
@@ -55,28 +51,43 @@ const UI: React.FC = () => {
 
   return (
     <>
+      {/* パネル展開時の背景クリック領域（モバイルで閉じやすくする） */}
+      {isSeasonPanelOpen && (
+        <div
+          onClick={() => setIsSeasonPanelOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: tokens.zIndex.modal - 1,
+          }}
+        />
+      )}
+
       {/* UIパネル全体 */}
       <div
         className={`ui-panel-wrapper ${isSeasonPanelOpen ? "open" : ""}`}
+        aria-hidden={!isSeasonPanelOpen}
         style={{
           position: 'fixed',
           zIndex: tokens.zIndex.modal,
           display: 'flex',
           flexDirection: 'column',
-          gap: tokens.spacing.lg,
+          gap: isMobile ? tokens.spacing.sm : tokens.spacing.lg,
           padding: 0,
           opacity: isSeasonPanelOpen ? 1 : 0,
-          pointerEvents: isSeasonPanelOpen ? 'all' : 'none',
+          visibility: isSeasonPanelOpen ? 'visible' : 'hidden',
+          pointerEvents: isSeasonPanelOpen ? 'auto' : 'none',
           transition: tokens.transitions.base,
-          top: isMobile ? tokens.positioning.mobile.top : tokens.positioning.pc.top,
-          right: isMobile ? tokens.positioning.mobile.right : tokens.positioning.pc.right,
-          ...(isMobile ? {
-            maxWidth: '200px',
-            transform: isSeasonPanelOpen ? 'translateX(0) scale(0.9)' : 'translateX(100%) scale(0.9)',
-            transformOrigin: 'top right',
-          } : {
-            transform: isSeasonPanelOpen ? 'translateX(0)' : 'translateX(20px)',
-          }),
+          top: isMobile ? 'max(12px, env(safe-area-inset-top))' : tokens.positioning.pc.top,
+          right: isMobile ? 'max(12px, env(safe-area-inset-right))' : tokens.positioning.pc.right,
+          ...(isMobile
+            ? {
+                width: 'min(220px, calc(100vw - 24px))',
+                transform: isSeasonPanelOpen ? 'translateY(0)' : 'translateY(-8px)',
+              }
+            : {
+                transform: isSeasonPanelOpen ? 'translateX(0)' : 'translateX(20px)',
+              }),
         }}
       >
         {/* 四季セレクタ */}
@@ -86,58 +97,44 @@ const UI: React.FC = () => {
             display: 'flex',
             flexDirection: 'column',
             gap: tokens.spacing.md,
-            padding: isMobile ? tokens.spacing.lg : tokens.spacing.lg,
+            padding: tokens.spacing.lg,
             border: '1px solid rgba(255, 255, 255, 0.18)',
             borderRadius: '16px',
-            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06))',
+            background: 'linear-gradient(135deg, rgba(18, 42, 58, 0.72), rgba(14, 34, 48, 0.6))',
             backdropFilter: 'blur(20px) saturate(180%)',
             WebkitBackdropFilter: 'blur(20px) saturate(180%)',
             boxShadow: `
               0 8px 32px rgba(0, 0, 0, 0.4),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.28),
               inset 0 -1px 0 rgba(0, 0, 0, 0.2)
             `,
           }}
         >
           {/* 閉じるボタン */}
           <button
+            type="button"
             onClick={() => setIsSeasonPanelOpen(false)}
-            aria-label="UIパネルを閉じる"
+            aria-label="四季パネルを閉じる"
             style={{
               position: 'absolute',
-              top: tokens.spacing.md,
-              right: tokens.spacing.md,
+              top: '8px',
+              right: '8px',
               zIndex: tokens.zIndex.dropdown,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '2rem',
-              height: '2rem',
+              width: '44px',
+              height: '44px',
               padding: 0,
               border: '1px solid rgba(255, 255, 255, 0.2)',
               borderRadius: '50%',
-              fontSize: '14px',
+              fontSize: '16px',
               fontWeight: '300',
               lineHeight: 1,
               color: 'rgba(255, 255, 255, 0.9)',
               background: 'rgba(255, 255, 255, 0.08)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)',
               cursor: 'pointer',
-              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.4)';
-              e.currentTarget.style.transform = 'scale(1.1) rotate(90deg)';
-              e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-              e.currentTarget.style.transform = 'scale(1) rotate(0deg)';
-              e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.3)';
+              transition: 'background-color 0.2s ease, border-color 0.2s ease',
             }}
           >
             ✕
@@ -147,14 +144,17 @@ const UI: React.FC = () => {
             style={{
               position: 'relative',
               margin: 0,
-              marginBottom: isMobile ? tokens.spacing.xs : 0,
+              minHeight: '30px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               fontFamily: tokens.typography.fontFamily.serif,
-              fontSize: isMobile ? '14px' : '20px',
-              fontWeight: 300,
+              fontSize: isMobile ? '17px' : '20px',
+              fontWeight: 400,
               color: 'rgba(255, 255, 255, 0.95)',
               textAlign: 'center',
-              letterSpacing: isMobile ? '4px' : '8px',
-              textShadow: '0 2px 8px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 255, 255, 0.1)',
+              letterSpacing: isMobile ? '6px' : '8px',
+              textShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
             }}
           >
             四季
@@ -164,50 +164,26 @@ const UI: React.FC = () => {
             style={{
               position: 'relative',
               display: isMobile ? 'grid' : 'flex',
-              ...(isMobile ? {
-                gridTemplateColumns: 'repeat(2, 1fr)',
-                gap: tokens.spacing.sm,
-              } : {
-                gap: tokens.spacing.lg,
-              }),
+              ...(isMobile
+                ? {
+                    gridTemplateColumns: 'repeat(2, 1fr)',
+                    gap: tokens.spacing.sm,
+                  }
+                : {
+                    gap: tokens.spacing.md,
+                  }),
             }}
           >
-            <button
-              onClick={() => handleSeasonChange("spring")}
-              style={{
-                ...getButtonStyle(season === "spring"),
-                ...(isMobile && { fontSize: '15px' }),
-              }}
-            >
-              {seasonIcons.spring}
-            </button>
-            <button
-              onClick={() => handleSeasonChange("summer")}
-              style={{
-                ...getButtonStyle(season === "summer"),
-                ...(isMobile && { fontSize: '15px' }),
-              }}
-            >
-              {seasonIcons.summer}
-            </button>
-            <button
-              onClick={() => handleSeasonChange("autumn")}
-              style={{
-                ...getButtonStyle(season === "autumn"),
-                ...(isMobile && { fontSize: '15px' }),
-              }}
-            >
-              {seasonIcons.autumn}
-            </button>
-            <button
-              onClick={() => handleSeasonChange("winter")}
-              style={{
-                ...getButtonStyle(season === "winter"),
-                ...(isMobile && { fontSize: '15px' }),
-              }}
-            >
-              {seasonIcons.winter}
-            </button>
+            {(["spring", "summer", "autumn", "winter"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => handleSeasonChange(s)}
+                style={getButtonStyle(season === s)}
+              >
+                {seasonIcons[s]}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -220,54 +196,51 @@ const UI: React.FC = () => {
       {/* 開くボタン */}
       {!isSeasonPanelOpen && (
         <button
+          type="button"
           onClick={() => setIsSeasonPanelOpen(true)}
-          aria-label="UIパネルを開く"
+          aria-label="四季と時計のパネルを開く"
           style={{
             position: 'fixed',
-            top: isMobile ? tokens.positioning.mobile.top : tokens.positioning.pc.top,
-            right: isMobile ? tokens.positioning.mobile.right : tokens.positioning.pc.right,
+            top: isMobile ? 'max(12px, env(safe-area-inset-top))' : tokens.positioning.pc.top,
+            right: isMobile ? 'max(12px, env(safe-area-inset-right))' : tokens.positioning.pc.right,
             zIndex: tokens.zIndex.ui,
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: isMobile ? tokens.componentSizes.mobile.button : tokens.componentSizes.pc.button,
-            height: isMobile ? tokens.componentSizes.mobile.button : tokens.componentSizes.pc.button,
-            padding: 0,
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            borderRadius: '16px',
+            gap: '8px',
+            minWidth: '44px',
+            minHeight: '44px',
+            padding: isMobile ? '0 14px' : '0 16px',
+            border: '1px solid rgba(255, 255, 255, 0.22)',
+            borderRadius: '999px',
             fontFamily: tokens.typography.fontFamily.serif,
-            fontSize: '22px',
+            fontSize: isMobile ? '15px' : '16px',
             fontWeight: 400,
+            letterSpacing: '0.1em',
             color: 'rgba(255, 255, 255, 0.95)',
-            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08))',
-            backdropFilter: 'blur(20px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08))',
+            backdropFilter: 'blur(18px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(18px) saturate(180%)',
             boxShadow: `
-              0 8px 32px rgba(0, 0, 0, 0.4),
+              0 8px 28px rgba(0, 0, 0, 0.35),
               inset 0 1px 0 rgba(255, 255, 255, 0.3)
             `,
             cursor: 'pointer',
-            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
             textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)',
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.05) translateY(-2px)';
-            e.currentTarget.style.boxShadow = `
-              0 12px 40px rgba(0, 0, 0, 0.5),
-              inset 0 1px 0 rgba(255, 255, 255, 0.4)
-            `;
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.12))';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1) translateY(0)';
-            e.currentTarget.style.boxShadow = `
-              0 8px 32px rgba(0, 0, 0, 0.4),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3)
-            `;
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08))';
-          }}
         >
-          {seasonIcons[season]}
+          <span>{seasonIcons[season]}</span>
+          <span
+            style={{
+              fontSize: '12px',
+              opacity: 0.78,
+              borderLeft: '1px solid rgba(255, 255, 255, 0.28)',
+              paddingLeft: '8px',
+            }}
+          >
+            四季
+          </span>
         </button>
       )}
     </>

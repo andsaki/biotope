@@ -7,9 +7,17 @@ import styles from './Loader.module.css';
 interface LoaderProps {
   progress?: number; // 0-100
   loadingText?: string;
+  isFadingOut?: boolean;
 }
 
-const Loader = ({ progress = 0, loadingText = "読み込み中..." }: LoaderProps) => {
+const Loader = ({
+  progress = 0,
+  loadingText = "読み込み中...",
+  isFadingOut = false,
+}: LoaderProps) => {
+  const safeProgress = Number.isFinite(progress)
+    ? Math.min(100, Math.max(0, progress))
+    : 0;
   // バブルデータ
   const bubbles = [
     { size: 18, left: 15, delay: 0, duration: 8 },
@@ -21,7 +29,7 @@ const Loader = ({ progress = 0, loadingText = "読み込み中..." }: LoaderProp
   ];
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isFadingOut ? styles.containerFadingOut : ""}`}>
       {/* グラデーションメッシュ背景 - 深海から水面へ */}
       <div className={styles.backgroundGradient} />
 
@@ -84,7 +92,8 @@ const Loader = ({ progress = 0, loadingText = "読み込み中..." }: LoaderProp
         <div className={styles.progressContainer}>
           {/* 進捗パーセンテージ */}
           <div className={styles.percentage}>
-            {Math.round(progress)}%
+            {Math.round(safeProgress)}
+            <span className={styles.percentageUnit}>%</span>
           </div>
 
           {/* ローディングテキスト */}
@@ -96,7 +105,7 @@ const Loader = ({ progress = 0, loadingText = "読み込み中..." }: LoaderProp
           <div className={styles.progressBar}>
             <div
               className={styles.progressBarFill}
-              style={{ width: `${progress}%` }}
+              style={{ width: `${safeProgress}%` }}
             />
           </div>
         </div>

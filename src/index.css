@@ -3,109 +3,58 @@
  * グローバルスタイルとベーススタイル
  */
 
-/* ==========================================================================
-   Root Styles
-   ========================================================================== */
-
 :root {
-  /* Typography */
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
   font-weight: 400;
   line-height: 1.5;
 
-  /* Color Scheme */
-  color: rgba(255, 255, 255, 0.87);
-  color-scheme: light dark;
-  background-color: #242424;
+  color: rgba(255, 255, 255, 0.9);
+  color-scheme: dark;
+  background-color: #0a1f2e;
 
-  /* Font Rendering */
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ==========================================================================
-   Base Elements
-   ========================================================================== */
-
-body {
-  /* Display & Box Model */
-  display: flex;
-  min-width: 320px;
-  min-height: 100vh;
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
   margin: 0;
-
-  /* Layout */
-  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #0a1f2e;
 }
 
-/* ==========================================================================
-   Typography
-   ========================================================================== */
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+body {
+  min-width: 320px;
 }
 
 a {
   font-weight: 500;
-  color: #646cff;
+  color: #8ec6d9;
   text-decoration: inherit;
 }
 
-a:hover {
-  color: #535bf2;
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: #b8dde8;
+  }
 }
-
-/* ==========================================================================
-   Buttons
-   ========================================================================== */
 
 button {
-  /* Display & Box Model */
-  padding: 0.6em 1.2em;
-  border: 1px solid transparent;
-  border-radius: 8px;
-
-  /* Typography */
   font-family: inherit;
-  font-size: 1em;
-  font-weight: 500;
-
-  /* Visual */
-  background-color: #1a1a1a;
   cursor: pointer;
-
-  /* Animation */
-  transition: border-color 0.25s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-button:hover {
-  border-color: #646cff;
-}
-
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-/* ==========================================================================
-   Light Theme
-   ========================================================================== */
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-
-  a:hover {
-    color: #747bff;
-  }
-
-  button {
-    background-color: #f9f9f9;
-  }
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(142, 202, 230, 0.8);
+  outline-offset: 2px;
 }

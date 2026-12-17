@@ -112,16 +112,18 @@ export const PerformanceMonitorDisplay: React.FC<{ enabled?: boolean }> = ({ ena
     <div
       style={{
         position: 'fixed',
-        bottom: '10px',
-        right: '10px',
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        bottom: 'max(10px, env(safe-area-inset-bottom))',
+        right: 'max(10px, env(safe-area-inset-right))',
+        backgroundColor: 'rgba(0, 0, 0, 0.72)',
         color: '#00ff00',
-        padding: '10px 15px',
+        padding: '8px 12px',
         fontFamily: 'monospace',
-        fontSize: '12px',
-        borderRadius: '5px',
+        fontSize: '11px',
+        borderRadius: '8px',
         zIndex: 1000,
-        minWidth: '200px',
+        minWidth: '156px',
+        maxWidth: 'calc(100vw - 24px)',
+        boxSizing: 'border-box',
         pointerEvents: 'none',
       }}
     >

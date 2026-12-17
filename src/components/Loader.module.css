@@ -1,18 +1,26 @@
 /* ローディング画面 - 深海から水面へ浮上するデザイン */
 
 .container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  position: fixed;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
   background: #0a1f2e;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  z-index: 100;
+  z-index: 400;
   overflow: hidden;
+  transition: opacity 0.65s ease;
+}
+
+.containerFadingOut {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* グラデーションメッシュ背景 - 深海から水面へ */
@@ -66,25 +74,32 @@
 .content {
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 20px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
+  gap: clamp(24px, 4.5vh, 40px);
   animation: floatUp 2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* タイトル */
 .title {
-  font-size: clamp(56px, 10vw, 110px);
-  font-weight: 200;
+  font-size: clamp(36px, 9.2vw, 96px);
+  font-weight: 400;
   margin: 0;
+  max-width: 100%;
+  white-space: nowrap;
   color: transparent;
   background: linear-gradient(135deg, #ffffff 0%, #e8f4f8 30%, #b8dde8 60%, #8ec6d9 100%);
   background-clip: text;
   -webkit-background-clip: text;
-  letter-spacing: 0.2em;
-  font-family: 'Noto Serif JP', serif;
-  text-shadow: 0 0 60px rgba(142, 202, 230, 0.8);
+  letter-spacing: clamp(0.12em, 2vw, 0.24em);
+  text-indent: clamp(0.12em, 2vw, 0.24em);
+  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  text-shadow: 0 0 60px rgba(142, 202, 230, 0.75);
   animation: textGlow 4s ease-in-out infinite alternate;
   position: relative;
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
@@ -93,15 +108,15 @@
 /* タイトルの反射効果 */
 .titleReflection {
   position: absolute;
-  top: 105%;
+  top: 96%;
   left: 0;
   right: 0;
-  background: linear-gradient(180deg, rgba(142, 202, 230, 0.4) 0%, transparent 70%);
+  background: linear-gradient(180deg, rgba(142, 202, 230, 0.35) 0%, transparent 65%);
   background-clip: text;
   -webkit-background-clip: text;
-  transform: scaleY(-0.5) translateY(-10px);
-  opacity: 0.5;
-  filter: blur(3px);
+  transform: scaleY(-0.45) translateY(-6px);
+  opacity: 0.35;
+  filter: blur(4px);
 }
 
 /* 波紋エフェクトコンテナ */
@@ -109,6 +124,7 @@
   position: relative;
   width: 140px;
   height: 140px;
+  margin-top: 8px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -150,34 +166,41 @@
 
 /* 進捗パーセンテージ */
 .percentage {
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: clamp(38px, 5.5vw, 54px);
   font-weight: 300;
   color: transparent;
-  background: linear-gradient(135deg, #ffffff 0%, #b8dde8 50%, #8ec6d9 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #b8dde8 55%, #8ec6d9 100%);
   background-clip: text;
   -webkit-background-clip: text;
-  font-family: 'Noto Sans JP', sans-serif;
-  letter-spacing: 0.1em;
-  text-shadow: 0 0 40px rgba(142, 202, 230, 0.8);
+  font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-shadow: 0 0 40px rgba(142, 202, 230, 0.75);
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+}
+
+.percentageUnit {
+  font-size: 0.52em;
+  margin-left: 4px;
+  opacity: 0.75;
 }
 
 /* ローディングテキスト */
 .loadingText {
-  font-size: clamp(12px, 1.5vw, 16px);
+  font-size: clamp(12px, 1.4vw, 14px);
   font-weight: 300;
-  color: #b8dde8;
-  letter-spacing: 0.2em;
-  font-family: 'Noto Sans JP', sans-serif;
+  color: rgba(184, 221, 232, 0.85);
+  letter-spacing: 0.18em;
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-  opacity: 0.9;
 }
 
 /* プログレスバー */
 .progressBar {
-  width: 200px;
-  height: 3px;
-  background: rgba(142, 202, 230, 0.2);
+  width: 180px;
+  height: 2px;
+  background: rgba(142, 202, 230, 0.18);
   border-radius: 2px;
   overflow: hidden;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -193,12 +216,13 @@
 
 /* サブタイトル */
 .subtitle {
-  font-size: clamp(14px, 2vw, 20px);
+  font-size: clamp(16px, 2vw, 22px);
+  font-style: italic;
   font-weight: 300;
   margin: 0;
-  color: #b8dde8;
-  letter-spacing: 0.3em;
-  font-family: 'Noto Serif JP', serif;
+  color: rgba(210, 234, 242, 0.85);
+  letter-spacing: 0.36em;
+  font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
   opacity: 0;
   animation: fadeInUp 1.5s ease-out 0.5s forwards;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);

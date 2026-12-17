@@ -12,10 +12,14 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    visualizer({
-      open: true, // Automatically open the report in the browser
-      filename: "dist/stats.html", // Output file
-    }),
+    ...(process.env.ANALYZE === "true"
+      ? [
+          visualizer({
+            open: true,
+            filename: "tmp/stats.html",
+          }),
+        ]
+      : []),
   ],
   build: {
     minify: 'esbuild',

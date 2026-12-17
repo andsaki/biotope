@@ -66,6 +66,31 @@ const ParticleLayerInstanced: React.FC = () => {
   const scaleMatrix = useMemo(() => new THREE.Matrix4(), []);
   const positionMatrix = useMemo(() => new THREE.Matrix4(), []);
 
+  const syncInstanceMatrices = useCallback(
+    (particles: Particle[]) => {
+      const mesh = instancedMeshRef.current;
+      if (!mesh) return;
+
+      const requiredLength = particles.length * 16;
+      if (!matrixArrayRef.current || matrixArrayRef.current.length !== requiredLength) {
+        matrixArrayRef.current = new Float32Array(requiredLength);
+      }
+
+      const matrixArray = matrixArrayRef.current;
+      for (let i = 0; i < particles.length; i++) {
+        const particle = particles[i];
+        positionMatrix.makeTranslation(particle.x, particle.y, particle.z);
+        scaleMatrix.makeScale(particle.size, particle.size, particle.size);
+        positionMatrix.multiply(scaleMatrix);
+        positionMatrix.toArray(matrixArray, i * 16);
+      }
+
+      mesh.instanceMatrix.array.set(matrixArray);
+      mesh.instanceMatrix.needsUpdate = true;
+    },
+    [positionMatrix, scaleMatrix]
+  );
+
   // 季節に応じたパーティクル設定
   const particleConfig = useMemo(() => {
     let particleColor: string;
@@ -152,7 +177,8 @@ const ParticleLayerInstanced: React.FC = () => {
       });
     }
     particlesRef.current = newParticles;
-  }, [particleConfig, randomInRange]);
+    syncInstanceMatrices(newParticles);
+  }, [particleConfig, randomInRange, syncInstanceMatrices]);
 
   // speedYRangeを定数としてキャッシュしてパフォーマンス向上
   const speedYRange = useMemo(() => particleConfig.speedYRange, [particleConfig.speedYRange]);
@@ -166,13 +192,6 @@ const ParticleLayerInstanced: React.FC = () => {
     if (!instancedMeshRef.current) return;
 
     const particles = particlesRef.current;
-    const mesh = instancedMeshRef.current;
-    const matrixArray =
-      matrixArrayRef.current ??
-      (() => {
-        matrixArrayRef.current = new Float32Array(particles.length * 16);
-        return matrixArrayRef.current;
-      })();
 
     for (let i = 0; i < particles.length; i++) {
       const particle = particles[i];
@@ -191,16 +210,9 @@ const ParticleLayerInstanced: React.FC = () => {
         particle.life = randomInRange(PARTICLE_LIFE_MIN, PARTICLE_LIFE_MIN + PARTICLE_LIFE_VARIATION);
         particle.speedY = randomInRange(speedYRange[0], speedYRange[1]);
       }
-
-      // 行列を直接Float32Arrayに書き込む
-      positionMatrix.makeTranslation(particle.x, particle.y, particle.z);
-      scaleMatrix.makeScale(particle.size, particle.size, particle.size);
-      positionMatrix.multiply(scaleMatrix);
-      positionMatrix.toArray(matrixArray, i * 16);
     }
 
-    mesh.instanceMatrix.array.set(matrixArray);
-    mesh.instanceMatrix.needsUpdate = true;
+    syncInstanceMatrices(particles);
   });
 
   const material = useMemo(
@@ -214,6 +226,18 @@ const ParticleLayerInstanced: React.FC = () => {
     [particleConfig.particleColor]
   );
 
+  useEffect(() => {
+    return () => {
+      particleConfig.geometry.dispose();
+    };
+  }, [particleConfig.geometry]);
+
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
+
   return (
     <instancedMesh
       ref={instancedMeshRef}
@@ -222,4 +246,4 @@ const ParticleLayerInstanced: React.FC = () => {
   );
 };
 
-export default ParticleLayerInstanced;
+export default React.memo(ParticleLayerInstanced);

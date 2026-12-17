@@ -70,7 +70,7 @@ const SceneLightsComponent: React.FC<SceneLightsProps> = ({
         penumbra={SCENE_LIGHTS.spot.penumbra}
         intensity={SCENE_LIGHTS.spot.intensity}
         color={SCENE_LIGHTS.spot.color}
-        castShadow={true}
+        castShadow={false}
       />
     </>
   );
