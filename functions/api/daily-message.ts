@@ -12,10 +12,10 @@ interface Env {
 }
 
 interface GeminiResponse {
-  candidates: Array<{
-    content: {
-      parts: Array<{
-        text: string;
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{
+        text?: string;
       }>;
     };
   }>;
@@ -260,12 +260,14 @@ async function generateGeminiMessage(apiKey: string, dateStr: string): Promise<s
   const prompt = buildBottlePrompt(dateStr);
 
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
     {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
       },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
         contents: [
           {
@@ -290,7 +292,24 @@ async function generateGeminiMessage(apiKey: string, dateStr: string): Promise<s
   }
 
   const data: GeminiResponse = await response.json();
-  return validateBottleMessage(data.candidates[0].content.parts[0].text);
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    throw new Error('Gemini API returned empty message candidates');
+  }
+  return validateBottleMessage(text);
+}
+
+/**
+ * 次の時間帯境界までの秒数を算出（CDNキャッシュが時間帯を跨がないよう制限）
+ */
+function getSecondsUntilNextSlot(japanTime: Date): number {
+  const hour = japanTime.getHours();
+  const boundaries = [5, 11, 17, 21];
+  const nextBoundary = boundaries.find((b) => b > hour) ?? 29;
+  const nextDate = new Date(japanTime);
+  nextDate.setHours(nextBoundary, 0, 0, 0);
+  const diffSeconds = Math.floor((nextDate.getTime() - japanTime.getTime()) / 1000);
+  return Math.max(60, Math.min(CACHE_TTL_SECONDS, diffSeconds));
 }
 
 /**
@@ -333,12 +352,14 @@ export const onRequest = async (context: EventContext<Env, string, Record<string
     const timeOfDay = getTimeOfDayEnglish(japanTime.getHours());
     const dateKey = `v3-${japanTime.getFullYear()}-${String(japanTime.getMonth() + 1).padStart(2, '0')}-${String(japanTime.getDate()).padStart(2, '0')}-${timeOfDay}`;
     const dateDescription = getDateDescription(japanTime);
+    const kv = context.env.DAILY_MESSAGE_CACHE;
+    const maxSlotTtl = getSecondsUntilNextSlot(japanTime);
 
     // KVキャッシュをチェック
-    const cached = await context.env.DAILY_MESSAGE_CACHE.get(dateKey);
+    const cached = kv ? await kv.get(dateKey) : null;
     if (cached) {
       const cachedData: DailyMessagePayload = JSON.parse(cached);
-      const cacheTtl = cachedData.cacheTtl ?? CACHE_TTL_SECONDS;
+      const cacheTtl = Math.min(cachedData.cacheTtl ?? CACHE_TTL_SECONDS, maxSlotTtl);
       const source = cachedData.source ?? 'gemini';
       return new Response(
         JSON.stringify(cachedData),
@@ -356,7 +377,7 @@ export const onRequest = async (context: EventContext<Env, string, Record<string
 
     // Gemini APIキーを取得
     const apiKey = context.env.GEMINI_API_KEY;
-    let message: string;
+    let message: string | undefined;
     let source: DailyMessagePayload['source'] = 'fallback';
 
     if (apiKey) {
@@ -382,7 +403,10 @@ export const onRequest = async (context: EventContext<Env, string, Record<string
       source = 'fallback';
     }
 
-    const cacheTtl = source === 'fallback' ? FALLBACK_CACHE_TTL_SECONDS : CACHE_TTL_SECONDS;
+    const cacheTtl = Math.min(
+      source === 'fallback' ? FALLBACK_CACHE_TTL_SECONDS : CACHE_TTL_SECONDS,
+      maxSlotTtl
+    );
 
     // レスポンスデータを作成
     const responseData: DailyMessagePayload = {
@@ -395,11 +419,13 @@ export const onRequest = async (context: EventContext<Env, string, Record<string
     };
 
     // KVに保存（フォールバック時は短めのTTL）
-    await context.env.DAILY_MESSAGE_CACHE.put(
-      dateKey,
-      JSON.stringify(responseData),
-      { expirationTtl: cacheTtl }
-    );
+    if (kv) {
+      await kv.put(
+        dateKey,
+        JSON.stringify(responseData),
+        { expirationTtl: cacheTtl }
+      );
+    }
 
     // レスポンスを返す
     return new Response(

@@ -62,8 +62,10 @@ export const componentSizes = {
 
 export const typography = {
   fontFamily: {
-    serif: "'Noto Serif JP', serif",
-    mono: "'Courier New', monospace",
+    serif: "'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif",
+    sans: "'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif",
+    display: "'Cormorant Garamond', 'Shippori Mincho', serif",
+    mono: "ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace",
   },
 } as const;
 

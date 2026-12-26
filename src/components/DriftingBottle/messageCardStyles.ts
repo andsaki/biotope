@@ -12,7 +12,7 @@ export const CARD_STYLES: Record<string, CSSProperties> = {
     boxSizing: "border-box",
     boxShadow:
       "0 18px 42px rgba(20, 12, 4, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.6)",
-    fontFamily: "'Noto Serif JP', serif",
+    fontFamily: "'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif",
     position: "relative",
     border: "2px solid #d4a574",
     overflow: "hidden",
@@ -35,8 +35,8 @@ export const CARD_STYLES: Record<string, CSSProperties> = {
     fontSize: "32px",
     cursor: "pointer",
     color: "#8b7355",
-    width: "40px",
-    height: "40px",
+    width: "44px",
+    height: "44px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -143,10 +143,10 @@ export const CARD_STYLES: Record<string, CSSProperties> = {
   },
   sender: {
     marginTop: "15px",
-    textAlign: "right",
+    textAlign: "right" as const,
     fontSize: "12px",
     color: "#8b7355",
-    fontStyle: "italic",
+    letterSpacing: "0.08em",
   },
   footerNote: {
     margin: "18px 0 0 0",

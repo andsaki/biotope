@@ -15,14 +15,14 @@ const BOTTLE_COLORS = {
   highlight: "#ffffff",
 };
 
-/** ガラス素材のプロパティ */
+/** モバイル負荷を抑えた軽量ガラス素材のプロパティ */
 const GLASS_MATERIAL = {
   transparent: true,
-  opacity: 0.6,
-  roughness: 0.1,
-  metalness: 0.1,
-  transmission: 0.9,
-  thickness: 0.5,
+  opacity: 0.54,
+  roughness: 0.08,
+  metalness: 0.05,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.08,
 };
 
 /**
