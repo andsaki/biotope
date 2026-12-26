@@ -67,8 +67,12 @@ const WindDirectionDisplay: React.FC<WindDirectionDisplayProps> = ({
     <div
       style={{
         position: isMobile ? 'fixed' : 'absolute',
-        top: isMobile ? tokens.positioning.mobile.top : tokens.positioning.pc.top,
-        left: isMobile ? tokens.positioning.mobile.left : tokens.positioning.pc.left,
+        top: isMobile
+          ? `max(${tokens.positioning.mobile.top}, env(safe-area-inset-top))`
+          : tokens.positioning.pc.top,
+        left: isMobile
+          ? `max(${tokens.positioning.mobile.left}, env(safe-area-inset-left))`
+          : tokens.positioning.pc.left,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
