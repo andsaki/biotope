@@ -22,8 +22,12 @@ export const UiOpenButton = ({
     title="UIパネルを開く"
     style={{
       position: "fixed",
-      top: isMobile ? tokens.positioning.mobile.top : tokens.positioning.pc.top,
-      right: isMobile ? tokens.positioning.mobile.right : tokens.positioning.pc.right,
+      top: isMobile
+        ? `max(${tokens.positioning.mobile.top}, env(safe-area-inset-top))`
+        : tokens.positioning.pc.top,
+      right: isMobile
+        ? `max(${tokens.positioning.mobile.right}, env(safe-area-inset-right))`
+        : tokens.positioning.pc.right,
       zIndex: tokens.zIndex.ui,
       display: "flex",
       alignItems: "center",

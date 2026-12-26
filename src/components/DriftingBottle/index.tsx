@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { Html } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
 import { fetchDailyMessage } from "../../utils/dailyMessage";
 import { useBottleAnimation } from "../../hooks/useBottleAnimation";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -124,12 +125,33 @@ export const DriftingBottle = ({
     }
   }, [bottleOmen, dailyMessageFetched, realTime.hours, season, today, weather, windDirection]);
 
-  const handleClick = () => {
+  const handleClick = (event: ThreeEvent<MouseEvent>) => {
+    // カメラドラッグ終点の誤タップを防止
+    if (event.delta > 5) {
+      return;
+    }
+
+    event.stopPropagation();
     // 1日中同じGemini生成メッセージを表示
     closeHandledRef.current = false;
+    setHovered(false);
     setDisplayedLifeLog(lifeLog);
     setShowMessage(true);
     onMessageRead?.();
+  };
+
+  const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
+    if (event.pointerType !== "mouse") {
+      return;
+    }
+    setHovered(true);
+  };
+
+  const handlePointerOut = (event: ThreeEvent<PointerEvent>) => {
+    if (event.pointerType !== "mouse") {
+      return;
+    }
+    setHovered(false);
   };
 
   useEffect(() => {
@@ -199,8 +221,8 @@ export const DriftingBottle = ({
       ref={bottleRef}
       position={position}
       onClick={handleClick}
-      onPointerOver={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
+      onPointerOver={handlePointerOver}
+      onPointerOut={handlePointerOut}
     >
       {/* 見た目は変えず、漂流瓶を少し雑に押しても反応するようにする */}
       <mesh position={[0, 0.1, 0]} scale={[0.72, 1.18, 0.72]}>
@@ -221,7 +243,7 @@ export const DriftingBottle = ({
               WebkitBackdropFilter: "blur(12px)",
               color: "rgba(255, 255, 255, 0.92)",
               boxShadow: "0 10px 24px rgba(0, 0, 0, 0.28)",
-              fontFamily: "'Noto Serif JP', serif",
+              fontFamily: "'Shippori Mincho', 'Hiragino Mincho ProN', serif",
               fontSize: isMobile ? "12px" : "13px",
               letterSpacing: "0.04em",
               whiteSpace: "nowrap",
