@@ -11,16 +11,38 @@ export interface DailyMessageResponse {
   cacheTtl?: number;
 }
 
-const getLocalDateKey = (date = new Date()) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+const getJapanSlotKey = (date = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? '';
+
+  const year = getPart('year');
+  const month = getPart('month');
+  const day = getPart('day');
+  const rawHour = Number(getPart('hour'));
+  const hour = Number.isFinite(rawHour) ? rawHour % 24 : date.getHours();
+  const timeOfDay =
+    hour >= 5 && hour < 11
+      ? 'morning'
+      : hour >= 11 && hour < 17
+        ? 'afternoon'
+        : hour >= 17 && hour < 21
+          ? 'evening'
+          : 'night';
+
+  return `${year}-${month}-${day}-${timeOfDay}`;
 };
 
-const isTodayCache = (dateKey: string) => {
-  const today = getLocalDateKey();
-  return dateKey === today || dateKey.includes(today);
+const isCurrentSlotCache = (dateKey: string, slotKey: string) => {
+  return dateKey === slotKey || dateKey.endsWith(`-${slotKey}`);
 };
 
 const isDailyMessageResponse = (value: unknown): value is DailyMessageResponse => {
@@ -40,7 +62,7 @@ const isDailyMessageResponse = (value: unknown): value is DailyMessageResponse =
   );
 };
 
-const readCachedMessage = (cacheKey: string): string | null => {
+const readCachedMessage = (cacheKey: string, slotKey: string): string | null => {
   if (typeof window === 'undefined') {
     return null;
   }
@@ -57,7 +79,7 @@ const readCachedMessage = (cacheKey: string): string | null => {
       return null;
     }
 
-    return isTodayCache(cachedData.date) ? cachedData.message : null;
+    return isCurrentSlotCache(cachedData.date, slotKey) ? cachedData.message : null;
   } catch {
     try {
       window.localStorage.removeItem(cacheKey);
@@ -86,10 +108,11 @@ const writeCachedMessage = (cacheKey: string, data: DailyMessageResponse) => {
  */
 export async function fetchDailyMessage(): Promise<string | null> {
   const CACHE_KEY = 'daily_message_cache_v4';
-  const API_ENDPOINT = '/api/daily-message';
+  const slotKey = getJapanSlotKey();
+  const API_ENDPOINT = `/api/daily-message?slot=${encodeURIComponent(slotKey)}`;
 
   try {
-    const cachedMessage = readCachedMessage(CACHE_KEY);
+    const cachedMessage = readCachedMessage(CACHE_KEY, slotKey);
     if (cachedMessage) {
       return cachedMessage;
     }

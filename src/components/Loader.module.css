@@ -1,17 +1,19 @@
 /* ローディング画面 - 蛍と睡蓮の夏の夜 */
 
 .container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
+  position: fixed;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
   background: #0a1515;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  z-index: 100;
+  z-index: 400;
   overflow: hidden;
 }
 
@@ -48,24 +50,31 @@
 .content {
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 20px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
+  gap: clamp(24px, 4.5vh, 40px);
   animation: floatUp 2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* タイトル */
 .title {
-  font-size: clamp(56px, 10vw, 110px);
-  font-weight: 200;
+  font-size: clamp(36px, 9.2vw, 102px);
+  font-weight: 400;
   margin: 0;
+  max-width: 100%;
+  white-space: nowrap;
   color: transparent;
   background: linear-gradient(135deg, #fff8dc 0%, #ffe4b5 30%, #ffd700 60%, #ffb347 100%);
   background-clip: text;
   -webkit-background-clip: text;
-  letter-spacing: 0.2em;
-  font-family: 'Noto Serif JP', serif;
+  letter-spacing: clamp(0.12em, 2vw, 0.22em);
+  text-indent: clamp(0.12em, 2vw, 0.22em);
+  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   text-shadow: 0 0 60px rgba(255, 215, 0, 0.6);
   animation: textGlow 4s ease-in-out infinite alternate;
   position: relative;
@@ -156,33 +165,34 @@
 
 /* 進捗パーセンテージ */
 .percentage {
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: clamp(38px, 5.5vw, 54px);
   font-weight: 300;
   color: transparent;
   background: linear-gradient(135deg, #ffeb3b 0%, #ffc107 50%, #ff9800 100%);
   background-clip: text;
   -webkit-background-clip: text;
-  font-family: 'Noto Sans JP', sans-serif;
-  letter-spacing: 0.1em;
+  font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.08em;
+  line-height: 1;
   text-shadow: 0 0 40px rgba(255, 235, 59, 0.6);
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
 }
 
 /* ローディングテキスト */
 .loadingText {
-  font-size: clamp(12px, 1.5vw, 16px);
+  font-size: clamp(12px, 1.4vw, 15px);
   font-weight: 300;
-  color: #ffeb3b;
-  letter-spacing: 0.2em;
-  font-family: 'Noto Sans JP', sans-serif;
-  text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
-  opacity: 0.9;
+  color: rgba(255, 235, 120, 0.9);
+  letter-spacing: 0.18em;
+  font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  text-shadow: 0 0 10px rgba(255, 235, 59, 0.45);
 }
 
 /* プログレスバー */
 .progressBar {
-  width: 200px;
-  height: 3px;
+  width: 180px;
+  height: 2px;
   background: rgba(255, 235, 59, 0.2);
   border-radius: 2px;
   overflow: hidden;
@@ -199,12 +209,14 @@
 
 /* サブタイトル */
 .subtitle {
-  font-size: clamp(14px, 2vw, 20px);
+  font-size: clamp(16px, 2vw, 22px);
+  font-style: italic;
   font-weight: 300;
   margin: 0;
-  color: #ffeb3b;
-  letter-spacing: 0.3em;
-  font-family: 'Noto Serif JP', serif;
+  color: rgba(255, 238, 150, 0.92);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  font-family: 'Cormorant Garamond', 'Shippori Mincho', serif;
   opacity: 0;
   animation: fadeInUp 1.5s ease-out 0.5s forwards;
   text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
