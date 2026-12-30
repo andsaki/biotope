@@ -7,5 +7,14 @@ export interface RealTime {
   seconds: number;
 }
 
+/** 時間帯プレビューモード */
+export type TimePreviewMode = "live" | "morning" | "afternoon" | "evening" | "night";
+
+export interface TimePreviewContextValue {
+  mode: TimePreviewMode;
+  setMode: (mode: TimePreviewMode) => void;
+}
+
 export const DayPeriodContext = createContext<boolean | undefined>(undefined);
 export const RealTimeContext = createContext<RealTime | undefined>(undefined);
+export const TimePreviewContext = createContext<TimePreviewContextValue | undefined>(undefined);

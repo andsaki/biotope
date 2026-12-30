@@ -1,5 +1,11 @@
 import { useContext } from "react";
-import { DayPeriodContext, RealTimeContext, type RealTime } from "./context";
+import {
+  DayPeriodContext,
+  RealTimeContext,
+  TimePreviewContext,
+  type RealTime,
+  type TimePreviewContextValue,
+} from "./context";
 
 /**
  * 昼夜情報のみを提供するコンテキストフック
@@ -23,6 +29,17 @@ export const useClockTime = (): RealTime => {
   const context = useContext(RealTimeContext);
   if (context === undefined) {
     throw new Error("useClockTime must be used within a TimeProvider");
+  }
+  return context;
+};
+
+/**
+ * 時間帯プレビュー（今 / 朝 / 昼 / 夕 / 夜）の操作フック
+ */
+export const useTimePreview = (): TimePreviewContextValue => {
+  const context = useContext(TimePreviewContext);
+  if (context === undefined) {
+    throw new Error("useTimePreview must be used within a TimeProvider");
   }
   return context;
 };
