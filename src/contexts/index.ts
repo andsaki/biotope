@@ -10,5 +10,6 @@ export {
   useDayPeriod,
   useClockTime,
   useTime,
+  useTimePreview,
 } from "./TimeContext";
-export type { RealTime } from "./TimeContext";
+export type { RealTime, TimePreviewMode, TimePreviewContextValue } from "./TimeContext";

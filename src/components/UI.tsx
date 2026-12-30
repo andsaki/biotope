@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type RefObject } from "react";
-import { useSeason } from "../contexts";
+import { useSeason, useTimePreview, type TimePreviewMode } from "../contexts";
 import SimulationClock from "./SimulationClock";
 import { BottleJournalPanel } from "./BottleJournalPanel";
 import { UxHintOverlay } from "./UxHintOverlay";
@@ -44,6 +44,7 @@ const UI: React.FC<UIProps> = ({
   screenshotCanvasRef,
 }) => {
   const { season, setSeason } = useSeason();
+  const { mode: timeMode, setMode: setTimeMode } = useTimePreview();
   const isMobile = useIsMobile();
   const [isSeasonPanelOpen, setIsSeasonPanelOpen] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
@@ -80,6 +81,14 @@ const UI: React.FC<UIProps> = ({
     autumn: "秋に切り替える",
     winter: "冬に切り替える",
   };
+
+  const timeModes: Array<{ mode: TimePreviewMode; label: string; ariaLabel: string }> = [
+    { mode: "live", label: "今", ariaLabel: "現在の時刻に戻す" },
+    { mode: "morning", label: "朝", ariaLabel: "朝の光景を見る" },
+    { mode: "afternoon", label: "昼", ariaLabel: "昼の光景を見る" },
+    { mode: "evening", label: "夕", ariaLabel: "夕暮れの光景を見る" },
+    { mode: "night", label: "夜", ariaLabel: "夜の光景を見る" },
+  ];
 
   const handleOpenPanel = () => {
     setIsSeasonPanelOpen(true);
@@ -233,8 +242,8 @@ const UI: React.FC<UIProps> = ({
           top: isMobile ? tokens.positioning.mobile.top : tokens.positioning.pc.top,
           right: isMobile ? tokens.positioning.mobile.right : tokens.positioning.pc.right,
           ...(isMobile ? {
-            maxWidth: '200px',
-            transform: isSeasonPanelOpen ? 'translateX(0) scale(0.9)' : 'translateX(100%) scale(0.9)',
+            maxWidth: 'min(256px, calc(100vw - 24px))',
+            transform: isSeasonPanelOpen ? 'translateX(0) scale(0.95)' : 'translateX(100%) scale(0.95)',
             transformOrigin: 'top right',
           } : {
             transform: isSeasonPanelOpen ? 'translateX(0)' : 'translateX(20px)',
@@ -415,6 +424,68 @@ const UI: React.FC<UIProps> = ({
             >
               {seasonIcons.winter}
             </button>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              paddingTop: '10px',
+              borderTop: '1px solid rgba(255, 255, 255, 0.14)',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: tokens.typography.fontFamily.serif,
+                fontSize: isMobile ? '11px' : '12px',
+                letterSpacing: '0.2em',
+                color: 'rgba(255, 255, 255, 0.72)',
+                textAlign: isMobile ? 'center' : 'left',
+              }}
+            >
+              刻のうつろい
+            </span>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(5, 1fr)',
+                gap: '6px',
+              }}
+            >
+              {timeModes.map(({ mode, label, ariaLabel }) => {
+                const isActive = timeMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    className="glass-control-button"
+                    type="button"
+                    onClick={() => setTimeMode(mode)}
+                    aria-label={ariaLabel}
+                    aria-pressed={isActive}
+                    style={{
+                      fontFamily: tokens.typography.fontFamily.serif,
+                      fontSize: isMobile ? '12px' : '13px',
+                      fontWeight: isActive ? 500 : 400,
+                      minHeight: '36px',
+                      padding: '6px 4px',
+                      borderRadius: '10px',
+                      border: isActive
+                        ? '1px solid rgba(255, 232, 168, 0.58)'
+                        : '1px solid rgba(255, 255, 255, 0.14)',
+                      background: isActive
+                        ? 'linear-gradient(135deg, rgba(255, 224, 148, 0.26), rgba(255, 255, 255, 0.12))'
+                        : 'rgba(255, 255, 255, 0.05)',
+                      color: isActive ? '#fff5da' : 'rgba(255, 255, 255, 0.74)',
+                      cursor: 'pointer',
+                      transition: tokens.transitions.base,
+                    }}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {isJournalOpen && (

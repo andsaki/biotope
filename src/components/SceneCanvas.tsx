@@ -1,4 +1,4 @@
-import React, { Suspense, memo, useEffect, useMemo, useRef } from "react";
+import React, { Suspense, memo, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useProgress } from "@react-three/drei";
 import * as THREE from "three";
@@ -110,6 +110,30 @@ const SceneCanvas = ({
   const ambientLightRef = useRef<THREE.AmbientLight | null>(null);
   const pointLightRef = useRef<THREE.PointLight | null>(null);
   const spotLightRef = useRef<THREE.SpotLight | null>(null);
+  const [contextLost, setContextLost] = useState(false);
+  const canvasElementRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasElementRef.current;
+    if (!canvas) {
+      return;
+    }
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      setContextLost(true);
+    };
+    const handleContextRestored = () => {
+      setContextLost(false);
+    };
+
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
+    };
+  }, [contextLost]);
 
   const cameraConfig = useMemo<{ position: [number, number, number]; fov: number }>(
     () => ({
@@ -134,14 +158,40 @@ const SceneCanvas = ({
   );
 
   return (
-    <Canvas
+    <>
+      {contextLost && (
+        <div
+          role="status"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 5,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "24px",
+            background: "rgba(10, 21, 21, 0.86)",
+            color: "#ffe4a8",
+            fontFamily: "'Shippori Mincho', serif",
+            fontSize: "14px",
+            letterSpacing: "0.08em",
+            textAlign: "center",
+          }}
+        >
+          水面の描画を一時停止しています。復元をお待ちいただくか、再読み込みしてください。
+        </div>
+      )}
+      <Canvas
       className="App-canvas"
       camera={cameraConfig}
       gl={rendererConfig}
       dpr={canvasDpr}
       frameloop="always"
       performance={{ min: 0.5 }}
-      onCreated={({ gl }) => onCanvasReady(gl.domElement)}
+      onCreated={({ gl }) => {
+        canvasElementRef.current = gl.domElement;
+        onCanvasReady(gl.domElement);
+      }}
     >
       <LoadingTracker onLoaded={onAssetsLoaded} onProgress={onProgress} />
       {!isDay && (
@@ -221,6 +271,7 @@ const SceneCanvas = ({
 
       {performanceMonitorEnabled && <PerformanceMonitorCollector />}
     </Canvas>
+    </>
   );
 };
 

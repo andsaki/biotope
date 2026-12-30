@@ -5,6 +5,7 @@ import WindDirectionDisplay from "./components/WindDirectionDisplay";
 import Loader from "./components/Loader";
 import { PerformanceMonitorDisplay } from "./components/PerformanceMonitor";
 import SceneCanvas from "./components/SceneCanvas";
+import { SceneErrorBoundary } from "./components/SceneErrorBoundary";
 import UI from "./components/UI";
 import "./App.css";
 import { useIsMobile } from "./hooks/useIsMobile";
@@ -141,22 +142,24 @@ const AppContent = () => {
           isExiting={!isLoading}
         />
       )}
-      <SceneCanvas
-        backgroundColor={backgroundColor}
-        isDay={isDay}
-        isLoading={isLoading}
-        isMobile={isMobile}
-        performanceMonitorEnabled={performanceMonitorEnabled}
-        showBottleHint={uxHints.shouldShowBottleHint}
-        weather={weather}
-        windDirection={windDirection}
-        waterSignal={waterSignal}
-        onAssetsLoaded={handleAssetsLoaded}
-        onBottleMessageRead={handleBottleMessageRead}
-        onCanvasReady={handleCanvasReady}
-        onProgress={handleProgress}
-        onWaterInteract={handleWaterInteract}
-      />
+      <SceneErrorBoundary onError={handleAssetsLoaded}>
+        <SceneCanvas
+          backgroundColor={backgroundColor}
+          isDay={isDay}
+          isLoading={isLoading}
+          isMobile={isMobile}
+          performanceMonitorEnabled={performanceMonitorEnabled}
+          showBottleHint={uxHints.shouldShowBottleHint}
+          weather={weather}
+          windDirection={windDirection}
+          waterSignal={waterSignal}
+          onAssetsLoaded={handleAssetsLoaded}
+          onBottleMessageRead={handleBottleMessageRead}
+          onCanvasReady={handleCanvasReady}
+          onProgress={handleProgress}
+          onWaterInteract={handleWaterInteract}
+        />
+      </SceneErrorBoundary>
       {/* パフォーマンスモニター - 表示（Canvas外） - ローディング完了後のみ表示 */}
       {performanceMonitorEnabled && !isLoading && (
         <PerformanceMonitorDisplay enabled={performanceMonitorEnabled} />
