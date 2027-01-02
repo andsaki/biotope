@@ -8,7 +8,7 @@ import { useSunPosition } from "../hooks/useSunPosition";
  * 水面の波と同期して上下に動き、太陽/月の位置に応じて影を落とす
  */
 const SundialGnomon: React.FC = () => {
-  const shadowLineRef = useRef<THREE.Mesh | null>(null);
+  const shadowLineRef = useRef<THREE.Group | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
   const sunVectorRef = useRef(new THREE.Vector3());
   const sunPosition = useSunPosition();
@@ -54,21 +54,19 @@ const SundialGnomon: React.FC = () => {
         />
       </mesh>
 
-      {/* 影のマーカー（線） */}
-      <mesh
-        ref={shadowLineRef}
-        position={[0, -0.98, 0]}
-        rotation={[0, 0, 0]}
-      >
-        <boxGeometry args={[0.15, 0.05, 2.5]} />
-        <meshStandardMaterial
-          color="#06111b"
-          transparent={true}
-          opacity={0.5}
-          emissive="#071724"
-          emissiveIntensity={0.12}
-        />
-      </mesh>
+      {/* 影のマーカー（太陽と反対側へ伸びる） */}
+      <group ref={shadowLineRef} position={[0, -0.98, 0]}>
+        <mesh position={[0, 0, 1.25]}>
+          <boxGeometry args={[0.14, 0.04, 2.5]} />
+          <meshStandardMaterial
+            color="#06111b"
+            transparent={true}
+            opacity={0.48}
+            emissive="#071724"
+            emissiveIntensity={0.12}
+          />
+        </mesh>
+      </group>
     </group>
   );
 };
