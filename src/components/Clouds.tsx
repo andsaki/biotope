@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import * as THREE from 'three';
 import { useThrottledFrame } from '../hooks/useThrottledFrame';
 import { createRng, randomBetween } from '../utils/random';
@@ -79,6 +79,13 @@ const CloudsComponent: React.FC<CloudsProps> = ({ timeScale, weather }) => {
       }),
     []
   );
+
+  useEffect(() => {
+    return () => {
+      sharedGeometry.dispose();
+      sharedMaterial.dispose();
+    };
+  }, [sharedGeometry, sharedMaterial]);
 
   const clouds = useMemo<CloudInstance[]>(() => {
     const instances: CloudInstance[] = [];

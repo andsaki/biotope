@@ -79,11 +79,17 @@ const buildScreenshotBlob = (
     const y = height - watermarkHeight - padding;
 
     context.fillStyle = "rgba(19, 31, 44, 0.62)";
-    context.fillRect(x, y, watermarkWidth, watermarkHeight);
     context.strokeStyle = "rgba(255, 255, 255, 0.22)";
-    context.strokeRect(x, y, watermarkWidth, watermarkHeight);
-    context.fillStyle = "rgba(255, 255, 255, 0.92)";
-    context.font = `${fontSize}px "Noto Serif JP", serif`;
+    context.beginPath();
+    if (typeof context.roundRect === "function") {
+      context.roundRect(x, y, watermarkWidth, watermarkHeight, 12 * scale);
+    } else {
+      context.rect(x, y, watermarkWidth, watermarkHeight);
+    }
+    context.fill();
+    context.stroke();
+    context.fillStyle = "rgba(255, 255, 255, 0.94)";
+    context.font = `${fontSize}px "Shippori Mincho", "Hiragino Mincho ProN", serif`;
     context.textAlign = "left";
     context.textBaseline = "top";
 
