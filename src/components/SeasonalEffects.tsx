@@ -37,7 +37,9 @@ export const SeasonalEffects: React.FC<SeasonalEffectsProps> = ({ weather }) => 
       {season === 'summer' && <SummerEffects />}
       {season === 'summer' && !isDay && <Fireflies />}
       {(season === 'autumn' || season === 'winter') && <FallenLeaves />}
-      {showSnow && <SnowEffect intensity={snowIntensity} />}
+      {(showSnow || season === 'winter') && (
+        <SnowEffect intensity={showSnow ? snowIntensity : 0.4} />
+      )}
       {showRain && <RainEffect intensity={rainIntensity} gustIntensity={gustIntensity} />}
     </>
   );
